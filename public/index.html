@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Conniecomes | Salon cashbook</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <meta name="theme-color" content="#321d3f" />
+    <meta name="robots" content="noindex,nofollow" />
+  </head>
+  <body>
+    <div id="gate">
+      <form id="login">
+        <img src="/mark.svg" width="54" alt="" />
+        <h1>Conniecomes</h1>
+        <p>BEAUTY SALON　 /　 CASHBOOK</p>
+        <label
+          >Owner password<input
+            autocomplete="current-password"
+            required
+            id="pass"
+            type="password"
+            minlength="16" /></label
+        ><button class="primary" id="unlock" disabled>Unlock cashbook</button
+        ><small id="info" role="status">Preparing offline access…</small>
+      </form>
+    </div>
+    <div id="desk" hidden>
+      <header>
+        <div class="brand">
+          <img src="/mark.svg" width="42" height="42" alt="" /><strong
+            >Conniecomes<small>BEAUTY SALON</small></strong
+          >
+        </div>
+        <nav>
+          <span id="mode"></span><button id="refresh">Sync now</button
+          ><button id="lock">Lock</button>
+        </nav>
+      </header>
+      <main>
+        <div id="warning" role="status"></div>
+        <section>
+          <div>
+            <h1>Salon cashbook</h1>
+            <small id="intro"></small>
+          </div>
+          <input type="month" id="period" aria-label="Report month" />
+        </section>
+        <aside id="totals"></aside>
+        <nav class="tabs" role="tablist" aria-label="Cashbook sections">
+          <button
+            type="button"
+            id="stockTab"
+            role="tab"
+            aria-selected="true"
+            aria-controls="stockPanel"
+            data-tab="stock"
+          >
+            Stock
+          </button>
+          <button
+            type="button"
+            id="expenseTab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="transactionsPanel"
+            data-tab="Expense"
+            tabindex="-1"
+          >
+            Expenses
+          </button>
+          <button
+            type="button"
+            id="incomeTab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="transactionsPanel"
+            data-tab="Income"
+            tabindex="-1"
+          >
+            Income
+          </button>
+        </nav>
+        <section id="stockPanel" role="tabpanel" aria-labelledby="stockTab">
+          <div class="panel">
+            <section>
+              <div>
+                <h2>Stock on hand</h2>
+                <small
+                  >Stock received minus materials recorded on income entries.
+                  This view includes all dates.</small
+                >
+              </div>
+              <button class="primary" onclick="openStockEntry()">
+                ＋ Add stock
+              </button>
+            </section>
+            <div style="overflow: auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Material</th>
+                    <th>Unit</th>
+                    <th>Received</th>
+                    <th>Used</th>
+                    <th>In stock</th>
+                  </tr>
+                </thead>
+                <tbody id="stockRows"></tbody>
+              </table>
+            </div>
+            <div id="stockEmpty">
+              No stock recorded yet. Add stock to begin tracking materials.
+            </div>
+          </div>
+        </section>
+        <section
+          id="transactionsPanel"
+          role="tabpanel"
+          aria-labelledby="expenseTab"
+          hidden
+        >
+          <div class="panel">
+            <section>
+              <h2 id="transactionTitle">Expenses</h2>
+              <nav>
+                <button
+                  class="primary"
+                  id="addIncome"
+                  onclick="openEntry('Income')"
+                  hidden
+                >
+                  ＋ Add Income
+                </button>
+                <button id="addExpense" onclick="openEntry('Expense')">
+                  − Add Expense
+                </button>
+              </nav>
+            </section>
+            <div style="overflow: auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Service or expense</th>
+                    <th>Payment</th>
+                    <th style="text-align: right">Amount (GH₵)</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+            <div id="empty"></div>
+            <small
+              >Select an amount to edit or delete a transaction. Clear the month
+              for all dates.</small
+            >
+          </div>
+        </section>
+        <details class="panel" style="margin-top: 16px">
+          <summary style="cursor: pointer; font-weight: 600">
+            Deleted entries (<span id="count">0</span>)
+          </summary>
+          <small
+            >All dates · Excluded from totals and CSV exports. Restoring returns
+            an entry to its original month.</small
+          >
+          <div id="archive"></div>
+        </details>
+        <details class="panel">
+          <summary>Edited entries (<span id="nedit"></span>)</summary>
+          <small>All dates · Most recent changes first</small>
+          <div id="edits"></div>
+        </details>
+        <details class="panel">
+          <summary>
+            Materials charged · <span id="charged"></span> &nbsp; / &nbsp; Salon
+            cost · <span id="used"></span>
+          </summary>
+          <small
+            >Selected period · Charges are already included in income. Only
+            recorded costs are shown.</small
+          >
+          <div id="chargeRows"></div>
+          <h3>Materials used</h3>
+          <div id="usage"></div>
+        </details>
+        <footer>
+          <small id="backup"
+            >Save a private copy of your records. Save a backup after each
+            day.</small
+          >
+          <nav>
+            <button onclick="backupAll()">Back up all</button
+            ><button onclick="$('file').click()">Restore backup</button
+            ><button onclick="csv()">Export CSV</button
+            ><input type="file" id="file" hidden accept=".json" />
+          </nav>
+        </footer>
+        <small
+          >Keep the cashbook open until synced. Downloaded backups contain
+          private records.</small
+        >
+      </main>
+      <dialog id="popup">
+        <form id="entry">
+          <h2 id="title"></h2>
+          <label>Date<input type="date" id="day" required /></label
+          ><label
+            ><span id="desc">Service performed</span
+            ><input
+              id="category"
+              maxlength="160"
+              required
+              pattern=".*\S.*"
+              list="options"
+              autocomplete="off" /><datalist id="options"></datalist
+          ></label>
+          <label id="pricing"
+            >Amount I’m entering<select id="modePrice">
+              <option value="total">Total paid, including materials</option>
+              <option value="fee">Service fee before materials</option>
+            </select></label
+          ><label
+            ><span id="amountLabel">Amount (GH₵)</span
+            ><input
+              id="amount"
+              type="number"
+              step=".01"
+              min=".01"
+              max="999999999.99"
+              required
+              placeholder="0.00"
+          /></label>
+          <label id="chargeLabel"
+            >Materials charge to client (GH₵) · optional<input
+              type="number"
+              id="charge"
+              min="0"
+              max="999999999.99"
+              step=".01"
+              placeholder="0.00" /><small id="hint"></small
+          ></label>
+          <div id="split"></div>
+          <label
+            >Paid by<select id="method">
+              <option>Cash</option>
+              <option>MoMo</option>
+              <option>Bank</option>
+              <option>Card</option>
+            </select></label
+          >
+          <label
+            >Notes<input
+              maxlength="200"
+              id="note"
+              placeholder="Client, wig order or staff name"
+          /></label>
+          <div id="supplies">
+            <section>
+              <span id="materialHeading">Materials used (optional)</span
+              ><button
+                type="button"
+                id="addMat"
+                onclick="addMaterial()"
+              >
+                ＋ Add material
+              </button>
+            </section>
+            <small id="materialHelp"
+              >Enter what the salon spent per unit, separate from the client
+              charge above. Record purchases separately as expenses. For a
+              deposit and balance, add materials only once.</small
+            ><datalist id="names"></datalist>
+            <div id="items"></div>
+            <p id="estimate"></p>
+          </div>
+          <label id="why"
+            >Reason for edit<input
+              id="editReason"
+              required
+              pattern=".*\S.*"
+              maxlength="250"
+              placeholder="e.g. Corrected number of packs"
+          /></label>
+          <section>
+            <button type="button" id="del">Delete</button
+            ><button type="button" onclick="$('popup').close()">Cancel</button
+            ><button class="primary" id="save">Save</button>
+          </section>
+        </form>
+      </dialog>
+      <dialog id="removeBox">
+        <form id="removeForm">
+          <h2>Move to deleted entries?</h2>
+          <p id="summary"></p>
+          <label
+            >Why are you deleting this entry?<input
+              id="reason"
+              list="reasons"
+              required
+              pattern=".*\S.*"
+              maxlength="250"
+              placeholder="Choose a reason or type your own"
+              autofocus /></label
+          ><datalist id="reasons">
+            <option>Duplicate entry</option>
+            <option>Entered by mistake</option>
+            <option>Wrong amount</option>
+            <option>Cancelled service</option>
+          </datalist>
+          <section>
+            <button type="button" onclick="$('removeBox').close()">
+              Cancel</button
+            ><button class="primary">Move to deleted entries</button>
+          </section>
+        </form>
+      </dialog>
+    </div>
+    <script src="/app.js"></script>
+    <script src="/sync.js"></script>
+  </body>
+</html>
