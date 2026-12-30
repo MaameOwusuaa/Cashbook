@@ -1,11 +1,12 @@
-const cacheName = "conniecomes-python-5";
+const cacheName = "conniecomes-python-6";
+const basePath = new URL(".", self.registration.scope).pathname;
 const files = [
-  "/",
-  "/index.html",
-  "/styles.css",
-  "/app.js",
-  "/sync.js",
-  "/mark.svg",
+  basePath,
+  `${basePath}index.html`,
+  `${basePath}styles.css`,
+  `${basePath}app.js`,
+  `${basePath}sync.js`,
+  `${basePath}mark.svg`,
 ];
 self.addEventListener("install", (event) =>
   event.waitUntil(

@@ -305,7 +305,7 @@ async function prepare() {
     throw Error(
       "Open the HTTPS site in Chrome, or use the local development server.",
     );
-  await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.register("sw.js");
   await navigator.serviceWorker.ready;
   await navigator.locks.request(
     "conniecomes-book",
